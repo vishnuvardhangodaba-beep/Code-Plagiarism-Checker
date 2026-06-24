@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Plagiarism Result</h1>
+
+    <h2>Similarity: {{ score }}%</h2>
+    <h2>Status: {{ status }}</h2>
+
+    <h3>Matched Blocks:</h3>
+
+    <h3>Copied Lines:</h3>
+
+<ul>
+    {% for line in copied_lines %}
+        <li>{{ line }}</li>
+    {% endfor %}
+</ul>
+
+    <ul>
+        {% for block in blocks %}
+            <li>{{ block }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Code Plagiarism Checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Code Plagiarism Checker</h1>
+
+    <form action="/check" method="post" enctype="multipart/form-data">
+        <input type="file" name="file1" required><br><br>
+        <input type="file" name="file2" required><br><br>
+        <button type="submit">Check Plagiarism</button>
+    </form>
+</div>
+
+</body>
+</html>

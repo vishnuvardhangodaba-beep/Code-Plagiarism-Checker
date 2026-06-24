@@ -1,3 +1,2 @@
-# Sample code 2
-
-print("Hello from code2")
+for x in range(5):
+    print(x)
