@@ -1,33 +1,24 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Result</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-
-<div class="container">
-    <h1>Plagiarism Result</h1>
-
-    <h2>Similarity: {{ score }}%</h2>
-    <h2>Status: {{ status }}</h2>
-
-    <h3>Matched Blocks:</h3>
-
-    <h3>Copied Lines:</h3>
-
-<ul>
-    {% for line in copied_lines %}
-        <li>{{ line }}</li>
-    {% endfor %}
-</ul>
-
-    <ul>
-        {% for block in blocks %}
-            <li>{{ block }}</li>
-        {% endfor %}
-    </ul>
-</div>
-
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Analysis results · CodeScope</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="topbar"><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">C</span> CodeScope</a><span class="top-note">ANALYSIS COMPLETE</span></header>
+<main class="results-main">
+  <a class="back-link" href="{{ url_for('home') }}">← New analysis</a>
+  <section class="hero result-hero"><p class="eyebrow">ANALYSIS REPORT · {{ analysis_date }}</p><h1>Similarity <span>results</span></h1><p class="hero-copy">Review each pair below. Scores measure normalized token coverage and should be interpreted alongside the matching lines.</p></section>
+  <section class="panel report-panel"><div class="section-heading"><div><p class="eyebrow">EXPORT REPORT</p><h2>Download this analysis</h2></div></div>
+    <div class="export-row"><form method="post" action="{{ url_for('download_report', kind='pdf') }}"><input type="hidden" name="report_token" value="{{ report_token }}"><button class="button secondary" type="submit">Download PDF</button></form>
+    <form method="post" action="{{ url_for('download_report', kind='csv') }}"><input type="hidden" name="report_token" value="{{ report_token }}"><button class="button secondary" type="submit">Download CSV</button></form></div>
+  </section>
+  {% for result in results %}
+  <article class="panel result-card">
+    <div class="result-top"><div><p class="eyebrow">PAIR {{ '%02d' | format(loop.index) }} · {{ result.language | upper }}</p><h2>{{ result.file1 }} <span class="versus">vs</span> {{ result.file2 }}</h2></div><span class="status">{{ result.status }}</span></div>
+    <div class="score-row"><div class="score">{{ '%.2f' | format(result.similarity) }}<small>%</small></div><div class="meter" role="img" aria-label="{{ result.similarity }} percent token similarity"><span style="width: {{ result.similarity }}%"></span></div><div class="score-label">normalized token overlap</div></div>
+    <p class="summary">{{ result.summary }}</p>
+    <div class="method-row"><span>DETECTION METHODS</span>{% for method in result.methods %}<i>{{ method }}</i>{% endfor %}</div>
+    {% if result.ast %}<div class="ast-note">{% if result.ast.similarity is not none %}Python AST shape similarity: <strong>{{ result.ast.similarity }}%</strong> ({{ result.ast.nodes1 }} vs {{ result.ast.nodes2 }} syntax markers).{% else %}{{ result.ast.note }}{% endif %} This is a secondary structural signal.</div>{% endif %}
+    <h3 class="matches-title">Matching code sections <span>{{ result.matches | length }}</span></h3>
+    {% if result.matches %}{% for match in result.matches %}<div class="match-block"><div class="match-caption"><span>{{ result.file1 }} · lines {{ match.line1_start }}–{{ match.line1_end }}</span><span>{{ result.file2 }} · lines {{ match.line2_start }}–{{ match.line2_end }}</span></div><div class="code-columns"><pre><code>{{ match.code1 }}</code></pre><pre><code>{{ match.code2 }}</code></pre></div></div>{% endfor %}
+    {% elif result.matches_truncated %}<div class="empty-match">No matching section is available to display.</div>{% else %}<div class="empty-match">No matching token window was found at the configured minimum width.</div>{% endif %}
+  </article>
+  {% endfor %}
+  <p class="disclaimer">This tool identifies structural and lexical overlap. It cannot determine intent, authorship, or plagiarism on its own. Common code, boilerplate, language idioms and deliberate obfuscation can affect results.</p>
+</main><footer>CodeScope · Educational code similarity analysis</footer></body></html>

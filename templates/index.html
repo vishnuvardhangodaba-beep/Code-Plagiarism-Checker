@@ -1,20 +1,55 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Code Plagiarism Checker</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101925">
+  <title>CodeScope — Code Plagiarism Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-
-<div class="container">
-    <h1>Code Plagiarism Checker</h1>
-
-    <form action="/check" method="post" enctype="multipart/form-data">
-        <input type="file" name="file1" required><br><br>
-        <input type="file" name="file2" required><br><br>
-        <button type="submit">Check Plagiarism</button>
-    </form>
-</div>
-
+  <header class="topbar"><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">C</span> CodeScope</a><span class="top-note">SOURCE CODE SIMILARITY ANALYSIS</span></header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">A clearer way to compare code</p>
+      <h1>Understand code similarity.<br><span>See what matches.</span></h1>
+      <p class="hero-copy">Compare source files with token-window matching, identifier normalization and Python syntax-tree analysis. Every result links back to source lines.</p>
+    </section>
+    {% if upload_error %}<div class="alert error" role="alert">{{ upload_error }}</div>{% endif %}
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endwith %}
+    <section class="panel upload-panel">
+      <div class="section-heading"><div><p class="eyebrow">NEW ANALYSIS</p><h2>Upload source files</h2></div><span class="step-pill">01 / COMPARE</span></div>
+      <form id="upload-form" action="{{ url_for('check') }}" method="post" enctype="multipart/form-data">
+        <label class="dropzone" id="dropzone" for="files">
+          <span class="upload-icon">↑</span><strong>Drop source files here</strong><span>or <u>browse files</u></span>
+          <input id="files" type="file" name="files" multiple required accept=".py,.java,.c,.h,.cc,.cpp,.cxx,.hpp,.js,.jsx">
+          <span class="file-meta">Choose 2–{{ max_files }} files · up to {{ max_file_mb }} MB each</span>
+        </label>
+        <div id="file-list" class="file-list" aria-live="polite">No files selected yet.</div>
+        <button class="button primary" type="submit" id="submit-button">Analyze similarity <span>→</span></button>
+      </form>
+      <div class="supported"><span>SUPPORTED LANGUAGES</span><div class="chips"><i>Python</i><i>Java</i><i>C</i><i>C++</i><i>JavaScript</i></div></div>
+    </section>
+    <section class="feature-grid">
+      <article class="feature-card"><span class="feature-number">01</span><h3>Token matching</h3><p>Rabin–Karp searches normalized token windows and locates aligned source fragments.</p></article>
+      <article class="feature-card"><span class="feature-number">02</span><h3>Structure aware</h3><p>Python submissions also receive an AST shape comparison when both files parse.</p></article>
+      <article class="feature-card"><span class="feature-number">03</span><h3>Private by design</h3><p>Uploads are analyzed in memory. Source files are not saved to disk or stored in a database.</p></article>
+    </section>
+    <p class="disclaimer">Similarity is a review signal, not a verdict. Shared templates, common idioms, and normalized identifiers can affect scores.</p>
+  </main>
+  <footer>CodeScope · Educational code similarity analysis</footer>
+  <script>
+    const input = document.getElementById('files');
+    const list = document.getElementById('file-list');
+    const zone = document.getElementById('dropzone');
+    const form = document.getElementById('upload-form');
+    function showFiles(files) {
+      list.textContent = files.length ? `${files.length} file(s): ${Array.from(files).map(f => f.name).join(', ')}` : 'No files selected yet.';
+    }
+    input.addEventListener('change', () => showFiles(input.files));
+    ['dragenter', 'dragover'].forEach(name => zone.addEventListener(name, e => { e.preventDefault(); zone.classList.add('dragging'); }));
+    ['dragleave', 'drop'].forEach(name => zone.addEventListener(name, e => { e.preventDefault(); zone.classList.remove('dragging'); }));
+    zone.addEventListener('drop', e => { input.files = e.dataTransfer.files; showFiles(input.files); });
+    form.addEventListener('submit', () => { const button = document.getElementById('submit-button'); button.disabled = true; button.innerHTML = '<span class="spinner"></span> Analyzing files…'; });
+  </script>
 </body>
 </html>

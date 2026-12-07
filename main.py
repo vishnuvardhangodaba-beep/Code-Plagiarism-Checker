@@ -1,22 +1,30 @@
-from tokenizer import tokenize
-from rabin_karp import rabin_karp
+"""Command-line entry point for local source-file comparisons."""
 
-file1 = input("Enter first file name: ")
-file2 = input("Enter second file name: ")
+import argparse
+from pathlib import Path
 
-with open(file1) as f:
-    code1 = f.read()
+from analyzer import compare_many
 
-with open(file2) as f:
-    code2 = f.read()
 
-tokens1 = tokenize(code1)
-tokens2 = tokenize(code2)
+def main():
+    parser = argparse.ArgumentParser(description="Compare source files for normalized code similarity.")
+    parser.add_argument("files", nargs="+", help="2 to 8 source files in the same supported language")
+    args = parser.parse_args()
+    if len(args.files) < 2 or len(args.files) > 8:
+        parser.error("provide between 2 and 8 source files")
+    inputs = []
+    try:
+        for filename in args.files:
+            path = Path(filename)
+            inputs.append((path.name, path.read_text(encoding="utf-8-sig")))
+        for result in compare_many(inputs):
+            print(f"\n{result['file1']} vs {result['file2']}: {result['similarity']:.2f}% ({result['status']})")
+            print(result["summary"])
+            for match in result["matches"]:
+                print(f"  Lines {match['line1_start']}-{match['line1_end']} <-> {match['line2_start']}-{match['line2_end']}")
+    except (OSError, UnicodeError, ValueError) as error:
+        parser.error(str(error))
 
-score, blocks = rabin_karp(tokens1, tokens2)
 
-print("\nPlagiarism Similarity:", score, "%")
-print("\nMatched Blocks:")
-
-for block in blocks:
-    print(block)
+if __name__ == "__main__":
+    main()
